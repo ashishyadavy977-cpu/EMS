@@ -1,8 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from app.models import db, User, Admin
-from werkzeug.security import generate_password_hash
-import os
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth', template_folder='../templates/auth')
 
@@ -87,7 +85,7 @@ def logout():
 
 @auth_bp.route('/admin-login', methods=['GET', 'POST'])
 def admin_login():
-    """Admin login route"""
+    """Admin login route with hardcoded credentials"""
     if current_user.is_authenticated:
         return redirect(url_for('admin.dashboard'))
     
@@ -95,9 +93,9 @@ def admin_login():
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
         
-        # Check against environment variable admin credentials
-        ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@example.com')
-        ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'change_me_in_production')
+        # Hardcoded admin credentials (unchangeable)
+        ADMIN_EMAIL = 'adminAr@gmail.com'
+        ADMIN_PASSWORD = 'AshishRajesh'
         
         if email == ADMIN_EMAIL.lower() and password == ADMIN_PASSWORD:
             # Try to get or create admin user

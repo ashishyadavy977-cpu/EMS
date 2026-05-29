@@ -107,3 +107,68 @@ class Registration(db.Model):
     
     def __repr__(self):
         return f'<Registration User:{self.user_id} Event:{self.event_id}>'
+
+
+class Patient(db.Model):
+    """Patient model for healthcare management"""
+    __tablename__ = 'patients'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.String(20), unique=True, nullable=False, index=True)
+    first_name = db.Column(db.String(100), nullable=False)
+    last_name = db.Column(db.String(100), nullable=False)
+    date_of_birth = db.Column(db.Date, nullable=False)
+    gender = db.Column(db.String(10), nullable=False)  # M, F, O
+    email = db.Column(db.String(120), unique=True, nullable=True, index=True)
+    phone = db.Column(db.String(15), nullable=False)
+    address = db.Column(db.Text, nullable=False)
+    city = db.Column(db.String(50), nullable=False)
+    state = db.Column(db.String(50), nullable=False)
+    postal_code = db.Column(db.String(10), nullable=False)
+    blood_group = db.Column(db.String(5), nullable=True)
+    allergies = db.Column(db.Text, nullable=True)
+    chronic_conditions = db.Column(db.Text, nullable=True)
+    emergency_contact_name = db.Column(db.String(100), nullable=False)
+    emergency_contact_phone = db.Column(db.String(15), nullable=False)
+    insurance_provider = db.Column(db.String(100), nullable=True)
+    insurance_policy_number = db.Column(db.String(50), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    status = db.Column(db.String(20), default='active')  # active, inactive, discharged
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    medical_records = db.relationship('MedicalRecord', backref='patient', lazy=True, cascade='all, delete-orphan')
+    
+    @property
+    def age(self):
+        """Calculate patient age"""
+        from datetime import date
+        today = date.today()
+        return today.year - self.date_of_birth.year - ((today.month, today.day) < (self.date_of_birth.month, self.date_of_birth.day))
+    
+    @property
+    def full_name(self):
+        """Return full name"""
+        return f"{self.first_name} {self.last_name}"
+    
+    def __repr__(self):
+        return f'<Patient {self.patient_id}: {self.full_name}>'
+
+
+class MedicalRecord(db.Model):
+    """Medical records for patients"""
+    __tablename__ = 'medical_records'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('patients.id'), nullable=False, index=True)
+    visit_date = db.Column(db.DateTime, default=datetime.utcnow)
+    doctor_name = db.Column(db.String(100), nullable=False)
+    diagnosis = db.Column(db.Text, nullable=False)
+    symptoms = db.Column(db.Text, nullable=True)
+    treatment = db.Column(db.Text, nullable=False)
+    medications = db.Column(db.Text, nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<MedicalRecord Patient:{self.patient_id} Date:{self.visit_date}>'

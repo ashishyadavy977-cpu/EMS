@@ -46,10 +46,12 @@ def create_app(config=None):
     from app.routes.auth import auth_bp
     from app.routes.user import user_bp
     from app.routes.admin import admin_bp
+    from app.routes.patient import patient_bp
     
     app.register_blueprint(auth_bp)
     app.register_blueprint(user_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(patient_bp)
     
     # Create database tables
     with app.app_context():
