@@ -32,6 +32,7 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
+                            <th>Thumbnail</th>
                             <th>Event Name</th>
                             <th>Date</th>
                             <th>Time</th>
@@ -44,6 +45,16 @@
                     <tbody>
                         {% for event in events.items %}
                             <tr>
+                                <td>
+                                    {% if event.image_filename %}
+                                        <img src="{{ url_for('static', filename='uploads/' + event.image_filename) }}"
+                                             alt="{{ event.event_name }}" class="event-thumbnail">
+                                    {% else %}
+                                        <div class="event-thumbnail event-thumbnail-placeholder" aria-label="No thumbnail">
+                                            <i class="bi bi-calendar-event"></i>
+                                        </div>
+                                    {% endif %}
+                                </td>
                                 <td><strong>{{ event.event_name }}</strong></td>
                                 <td>{{ event.event_date }}</td>
                                 <td>{{ event.event_time.strftime('%H:%M') }}</td>
